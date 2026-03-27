@@ -1,0 +1,85 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    // Collection: users
+    // - hoTen: string
+    // - email: string
+    // - vaiTro: string ('admin' | 'khachhang')
+    // - ngayTao: timestamp
+    //
+    // Collection: sanPham
+    // - ten: string
+    // - gia: number
+    // - moTa: string
+    // - hinhAnh: string
+    // - danhMuc: string
+    //
+    // Collection: donHang
+    // - userUID: string
+    // - sanPham: list
+    // - tongTien: number
+    // - trangThai: string
+    // - ngayTao: timestamp
+    // ===============================================================
+
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isAdmin() {
+      return isAuthenticated() && 
+        (request.auth.token.email == "mrbasrot@gmail.com" || 
+         (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.vaiTro == 'admin'));
+    }
+
+    function isEmployee() {
+      return isAuthenticated() && 
+        (isAdmin() || 
+         (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.vaiTro == 'nhanvien'));
+    }
+    
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Rules for Users
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isEmployee();
+      allow create: if isAuthenticated() && isOwner(userId) && 
+        (request.resource.data.vaiTro == 'khachhang' || request.auth.token.email == "mrbasrot@gmail.com");
+      allow update: if isAdmin() || (isOwner(userId) && request.resource.data.vaiTro == resource.data.vaiTro);
+    }
+
+    // Rules for Products
+    match /sanpham/{productId} {
+      allow read: if true; // Moi nguoi deu co the xem san pham
+      allow write: if isEmployee(); // Admin va Nhan vien co the quan ly san pham
+      // Cho phep khach hang cap nhat so luong ton kho khi dat hang
+      allow update: if isAuthenticated() && 
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['soLuong']) &&
+        request.resource.data.soLuong < resource.data.soLuong;
+    }
+
+    // Rules for Orders
+    match /donhang/{orderId} {
+      allow read: if isEmployee() || (isAuthenticated() && resource.data.idKhachHang == request.auth.uid);
+      allow create: if isAuthenticated() && request.resource.data.idKhachHang == request.auth.uid;
+      allow update: if isEmployee(); // Admin va Nhan vien co the cap nhat trang thai don hang
+      allow delete: if isAdmin();
+    }
+
+    // Rules for Reviews
+    match /danhgia/{reviewId} {
+      allow read: if true;
+      allow create: if isAuthenticated() && request.resource.data.idNguoiDung == request.auth.uid;
+      allow update, delete: if isAdmin() || (isAuthenticated() && resource.data.idNguoiDung == request.auth.uid);
+    }
+  }
+}

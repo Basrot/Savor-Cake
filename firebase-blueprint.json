@@ -1,0 +1,43 @@
+{
+  "entities": {
+    "NguoiDung": {
+      "title": "NguoiDung",
+      "description": "Thong tin nguoi dung va vai tro",
+      "type": "object",
+      "properties": {
+        "hoTen": { "type": "string" },
+        "email": { "type": "string" },
+        "vaiTro": { "type": "string", "enum": ["admin", "nhanvien", "khachhang"] },
+        "ngayTao": { "type": "string", "format": "date-time" }
+      },
+      "required": ["hoTen", "email", "vaiTro"]
+    },
+    "SanPham": {
+      "title": "SanPham",
+      "description": "Thong tin banh trong cua hang",
+      "type": "object",
+      "properties": {
+        "tenBanh": { "type": "string" },
+        "gia": { "type": "number" },
+        "hinhAnh": { "type": "string" },
+        "moTa": { "type": "string" },
+        "danhMuc": { "type": "string" },
+        "soLuong": { "type": "number" },
+        "banChay": { "type": "boolean" },
+        "dipDacBiet": { "type": "string" },
+        "ngayTao": { "type": "string", "format": "date-time" }
+      },
+      "required": ["tenBanh", "gia", "hinhAnh", "danhMuc", "soLuong"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "NguoiDung",
+      "description": "Luu tru thong tin nguoi dung"
+    },
+    "/sanpham/{productId}": {
+      "schema": "SanPham",
+      "description": "Luu tru danh sach banh"
+    }
+  }
+}
