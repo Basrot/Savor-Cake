@@ -81,5 +81,21 @@ service cloud.firestore {
       allow create: if isAuthenticated() && request.resource.data.idNguoiDung == request.auth.uid;
       allow update, delete: if isAdmin() || (isAuthenticated() && resource.data.idNguoiDung == request.auth.uid);
     }
+
+    // Rules for Suppliers
+    match /nhacungcap/{supplierId} {
+      allow read, write: if isEmployee();
+    }
+
+    // Rules for Vouchers
+    match /vouchers/{voucherId} {
+      allow read: if true; // Moi nguoi deu co the kiem tra ma giam gia
+      allow create, delete: if isEmployee();
+      allow update: if isEmployee() || (
+        isAuthenticated() && 
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['daSuDung']) &&
+        request.resource.data.daSuDung == resource.data.daSuDung + 1
+      );
+    }
   }
 }

@@ -28,6 +28,40 @@
         "ngayTao": { "type": "string", "format": "date-time" }
       },
       "required": ["tenBanh", "gia", "hinhAnh", "danhMuc", "soLuong"]
+    },
+    "NhaCungCap": {
+      "title": "NhaCungCap",
+      "description": "Thong tin nha cung cấp banh",
+      "type": "object",
+      "properties": {
+        "tenNhaCungCap": { "type": "string" },
+        "nguoiLienHe": { "type": "string" },
+        "soDienThoai": { "type": "string" },
+        "email": { "type": "string" },
+        "diaChi": { "type": "string" },
+        "ghiChu": { "type": "string" },
+        "ngayTao": { "type": "string", "format": "date-time" }
+      },
+      "required": ["tenNhaCungCap", "nguoiLienHe", "soDienThoai", "email", "diaChi"]
+    },
+    "Voucher": {
+      "title": "Voucher",
+      "description": "Thong tin ma giam gia",
+      "type": "object",
+      "properties": {
+        "maVoucher": { "type": "string" },
+        "loaiGiamGia": { "type": "string", "enum": ["so-tien", "phan-tram"] },
+        "giaTriGiam": { "type": "number" },
+        "giaTriDonToiThieu": { "type": "number" },
+        "giamToiDa": { "type": "number" },
+        "soLuong": { "type": "number" },
+        "daSuDung": { "type": "number" },
+        "ngayBatDau": { "type": "string", "format": "date-time" },
+        "ngayHetHan": { "type": "string", "format": "date-time" },
+        "trangThai": { "type": "string", "enum": ["kich-hoat", "tam-dung", "het-han"] },
+        "ngayTao": { "type": "string", "format": "date-time" }
+      },
+      "required": ["maVoucher", "loaiGiamGia", "giaTriGiam", "soLuong", "ngayBatDau", "ngayHetHan"]
     }
   },
   "firestore": {
@@ -38,6 +72,14 @@
     "/sanpham/{productId}": {
       "schema": "SanPham",
       "description": "Luu tru danh sach banh"
+    },
+    "/nhacungcap/{supplierId}": {
+      "schema": "NhaCungCap",
+      "description": "Luu tru danh sach nha cung cap"
+    },
+    "/vouchers/{voucherId}": {
+      "schema": "Voucher",
+      "description": "Luu tru danh sach ma giam gia"
     }
   }
 }
