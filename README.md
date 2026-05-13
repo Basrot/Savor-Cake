@@ -142,12 +142,16 @@ npm install
 
 Create .env file:
 
-VITE_FIREBASE_API_KEY=
-VITE_FIREBASE_AUTH_DOMAIN=
-VITE_FIREBASE_PROJECT_ID=
-VITE_FIREBASE_STORAGE_BUCKET=
-VITE_FIREBASE_MESSAGING_SENDER_ID=
-VITE_FIREBASE_APP_ID=
+
+  "projectId": "savor-cake-e48d7",
+  "appId": "1:113111345134:web:37dc1f97e12cafacadd0ff",
+  "apiKey": "AIzaSyBoPUD5170-kBxiqWaBkQmIgeo1nTDZ9GI",
+  "authDomain": "savor-cake-e48d7.firebaseapp.com",
+  "firestoreDatabaseId": "(default)",
+  "storageBucket": "savor-cake-e48d7.firebasestorage.app",
+  "messagingSenderId": "113111345134",
+  "measurementId": "G-M2B7MJYZDG"
+
 4️⃣ Run project
 npm run dev
 🖥️ System Roles
